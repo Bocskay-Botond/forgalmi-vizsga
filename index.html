@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#0b0f17">
+<title>Forgalmi Vizsga Felkészítő</title>
+<style>
+  :root{
+    --bg:#0b0f17; --card:#141b29; --card2:#1b2436; --line:#26344d;
+    --txt:#e7edf7; --muted:#8fa1bd; --accent:#3da9fc; --accent2:#5cdb95;
+    --warn:#ff6b6b; --amber:#ffb454; --ok:#5cdb95;
+    --radius:16px;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0}
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+    background:var(--bg); color:var(--txt); line-height:1.5;
+    padding-bottom:78px; -webkit-font-smoothing:antialiased;
+  }
+  header{
+    position:sticky; top:0; z-index:20;
+    background:linear-gradient(180deg,#0b0f17,#0b0f17ee);
+    backdrop-filter:blur(8px);
+    padding:16px 18px 12px; border-bottom:1px solid var(--line);
+  }
+  header h1{margin:0;font-size:19px;letter-spacing:.3px;display:flex;align-items:center;gap:8px}
+  header .sub{color:var(--muted);font-size:12.5px;margin-top:3px}
+  .countdown{
+    margin-top:10px;background:var(--card);border:1px solid var(--line);
+    border-radius:12px;padding:9px 12px;font-size:13px;color:var(--muted);
+    display:flex;justify-content:space-between;align-items:center;
+  }
+  .countdown b{color:var(--accent2);font-size:15px}
+  main{padding:16px 16px 0}
+  .tab{display:none;animation:f .25s ease}
+  .tab.active{display:block}
+  @keyframes f{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:15px 16px;margin-bottom:13px}
+  .card h2{margin:0 0 4px;font-size:16px}
+  .card h3{margin:14px 0 6px;font-size:14.5px;color:var(--accent)}
+  .card p{margin:6px 0;color:var(--muted);font-size:14px}
+  .lead{color:var(--muted);font-size:13.5px;margin:-4px 0 14px}
+
+  .step{display:flex;gap:11px;padding:9px 0;border-bottom:1px solid var(--line)}
+  .step:last-child{border-bottom:none}
+  .num{flex:0 0 26px;height:26px;border-radius:50%;background:var(--accent);color:#04121f;
+    font-weight:700;font-size:13px;display:flex;align-items:center;justify-content:center}
+  .step .t{font-size:14px}
+  .step .t small{display:block;color:var(--muted);font-size:12.5px;margin-top:2px}
+
+  /* checklist */
+  .chk{display:flex;align-items:flex-start;gap:11px;padding:11px 4px;border-bottom:1px solid var(--line);cursor:pointer}
+  .chk:last-child{border-bottom:none}
+  .chk input{display:none}
+  .box{flex:0 0 22px;height:22px;border:2px solid var(--line);border-radius:7px;margin-top:1px;
+    display:flex;align-items:center;justify-content:center;transition:.15s;font-size:14px;color:transparent}
+  .chk input:checked + .box{background:var(--ok);border-color:var(--ok);color:#04121f}
+  .chk .lbl{font-size:14px;flex:1}
+  .chk input:checked ~ .lbl{color:var(--muted);text-decoration:line-through}
+  .progbar{height:7px;background:var(--card2);border-radius:6px;overflow:hidden;margin:4px 0 14px}
+  .progbar i{display:block;height:100%;background:linear-gradient(90deg,var(--accent),var(--accent2));width:0;transition:.3s}
+
+  .pill{display:inline-block;font-size:11.5px;padding:3px 9px;border-radius:20px;margin:0 5px 5px 0;font-weight:600}
+  .pill.fail{background:#3a1620;color:#ff8b8b;border:1px solid #5a2230}
+  .pill.warn{background:#3a2c14;color:var(--amber);border:1px solid #5a4422}
+
+  .fail-item{display:flex;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
+  .fail-item:last-child{border-bottom:none}
+  .fail-item .ic{flex:0 0 22px;font-size:17px;text-align:center}
+  .fail-item .t{font-size:14px}
+  .fail-item .t small{display:block;color:var(--muted);font-size:12.5px;margin-top:2px}
+
+  details{border:1px solid var(--line);border-radius:12px;margin-bottom:10px;overflow:hidden;background:var(--card)}
+  details summary{padding:13px 15px;font-size:14.5px;font-weight:600;cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center}
+  details summary::-webkit-details-marker{display:none}
+  details summary::after{content:"▾";color:var(--muted);transition:.2s}
+  details[open] summary::after{transform:rotate(180deg)}
+  details .body{padding:0 15px 14px;color:var(--muted);font-size:13.8px;border-top:1px solid var(--line)}
+  details .body p{margin:9px 0}
+  details .body b{color:var(--txt)}
+
+  /* quiz */
+  .quizwrap{text-align:center}
+  .flashcard{background:linear-gradient(160deg,var(--card),var(--card2));border:1px solid var(--line);
+    border-radius:18px;padding:26px 20px;min-height:230px;display:flex;flex-direction:column;
+    align-items:center;justify-content:center;cursor:pointer;user-select:none}
+  .flashcard .q{font-size:17px;font-weight:600;margin-bottom:8px}
+  .flashcard .tag{font-size:11.5px;color:var(--accent);text-transform:uppercase;letter-spacing:1px;margin-bottom:14px}
+  .flashcard .a{font-size:14.5px;color:var(--muted);line-height:1.55;display:none}
+  .flashcard.flip .a{display:block;animation:f .2s}
+  .flashcard.flip .hint{display:none}
+  .flashcard .hint{font-size:12.5px;color:var(--muted);margin-top:16px;opacity:.7}
+  .qbtns{display:flex;gap:10px;margin-top:14px}
+  .qbtns button{flex:1;padding:13px;border:none;border-radius:12px;font-size:14.5px;font-weight:600;cursor:pointer}
+  .btn-prev{background:var(--card2);color:var(--txt)}
+  .btn-next{background:var(--accent);color:#04121f}
+  .qmeta{color:var(--muted);font-size:13px;margin:12px 0}
+
+  nav{position:fixed;bottom:0;left:0;right:0;z-index:30;display:flex;
+    background:#0d1320ee;backdrop-filter:blur(10px);border-top:1px solid var(--line)}
+  nav button{flex:1;background:none;border:none;color:var(--muted);padding:9px 2px 10px;
+    font-size:10.5px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:3px}
+  nav button .i{font-size:20px}
+  nav button.active{color:var(--accent)}
+  .reset{background:none;border:1px solid var(--line);color:var(--muted);padding:9px 14px;
+    border-radius:10px;font-size:12.5px;cursor:pointer;margin-top:6px}
+  .tipbox{background:#10261e;border:1px solid #1d4536;border-radius:12px;padding:12px 14px;margin:12px 0;font-size:13.5px}
+  .tipbox b{color:var(--ok)}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>🚗 Forgalmi Vizsga Felkészítő</h1>
+  <div class="sub">B kategória · gyakorlati vizsga · 🚙 Suzuki Vitara</div>
+  <div class="countdown" id="cd"><span>Vizsga időablak: jún. 15–19.</span><b id="cdDays">—</b></div>
+</header>
+
+<main>
+
+<!-- ÁTTEKINTÉS -->
+<section class="tab active" id="t-info">
+  <div class="card">
+    <h2>A vizsga menete</h2>
+    <p class="lead">~50 perces vizsga városi forgalomban. Jelen van a vizsgabiztos és a szakoktató. Egyszerre általában 2 vizsgázó, felváltva vezet.</p>
+    <div class="step"><div class="num">1</div><div class="t">Beülés és előkészületek<small>Ülés, tükrök, fejtámla, öv beállítása — ezt figyelik!</small></div></div>
+    <div class="step"><div class="num">2</div><div class="t">Műszaki / biztonsági kérdés<small>A vizsgabiztos kérdezhet egyet (pl. olajszint, guminyomás)</small></div></div>
+    <div class="step"><div class="num">3</div><div class="t">Elindulás<small>Holttér-ellenőrzés, index, biztonságos kihúzás</small></div></div>
+    <div class="step"><div class="num">4</div><div class="t">Forgalmi vezetés<small>Útvonal a városban: kereszteződések, sávváltás, körforgalom</small></div></div>
+    <div class="step"><div class="num">5</div><div class="t">Rutinfeladat (manőver)<small>Pl. párhuzamos parkolás, megfordulás, hegymeneti indítás</small></div></div>
+    <div class="step"><div class="num">6</div><div class="t">Visszaérkezés, leállítás<small>Biztonságos megállás, kézifék, kikapcsolás</small></div></div>
+  </div>
+
+  <div class="card">
+    <h2>Értékelés</h2>
+    <p>A vizsga <b>megfelelt</b> vagy <b>nem felelt meg</b>. Két út a bukáshoz:</p>
+    <span class="pill fail">Azonnali bukás</span> egyetlen súlyos hiba (lásd ⚠️ fül)<br>
+    <span class="pill warn">Hibapontok</span> sok kisebb hiba összegyűlik
+    <div class="tipbox"><b>Aranyszabály:</b> inkább óvatos és határozott, mint gyors. A bizonytalanság (túl lassú, sok fékezés) is hibapont, de a türelmetlen, kapkodó vezetés a bukás fő oka.</div>
+  </div>
+</section>
+
+<!-- INDULÁS ELŐTT -->
+<section class="tab" id="t-check">
+  <div class="card">
+    <h2>Indulás előtti ellenőrzés</h2>
+    <p class="lead">Beülés után, sorrendben. A vizsgabiztos pontosan ezt figyeli az első percekben.</p>
+    <div class="progbar"><i id="pchk"></i></div>
+    <div id="chkList"></div>
+    <button class="reset" onclick="resetChk()">Pipák törlése</button>
+  </div>
+  <div class="card">
+    <h2>💡 BÜTYÖK – beülési memória</h2>
+    <p><b>B</b>iztonsági öv · <b>Ü</b>lés · <b>T</b>ükrök · <b>Y</b>… (fejtámla) · ajtók · kézifék.</p>
+    <p class="lead">Mondd ki magadban a sorrendet, hogy semmi ne maradjon ki vizsgán.</p>
+  </div>
+</section>
+
+<!-- MANŐVEREK -->
+<section class="tab" id="t-man">
+  <p class="lead">Lépésről lépésre. Kattints a feladatra a részletekért. Vizsgán a vizsgabiztos egyet-kettőt kér ezek közül.</p>
+  <div id="manList"></div>
+</section>
+
+<!-- BUKÁS OKOK -->
+<section class="tab" id="t-fail">
+  <div class="card">
+    <h2>⚠️ Azonnali bukás okai</h2>
+    <p class="lead">Ezek bármelyike egyből megbuktat — egyetlen hiba is elég. Ezekre figyelj a legjobban!</p>
+    <div id="failList"></div>
+  </div>
+  <div class="card">
+    <h2>Gyakori hibapontok</h2>
+    <p class="lead">Nem buktatnak azonnal, de összegyűlve igen. Ezeket szokták legtöbben elrontani:</p>
+    <div id="minorList"></div>
+  </div>
+</section>
+
+<!-- MŰSZAKI -->
+<section class="tab" id="t-tech">
+  <div class="card">
+    <h2>🔧 Műszaki / biztonsági kérdések</h2>
+    <p class="lead">A vizsga elején a vizsgabiztos kérdezhet egyet. Mutasd meg / mondd el a választ. Kattints a kártyára.</p>
+  </div>
+  <div id="techList"></div>
+</section>
+
+<!-- ÖNTESZT -->
+<section class="tab" id="t-quiz">
+  <div class="quizwrap">
+    <div class="qmeta" id="qmeta">Kártya 1 / —</div>
+    <div class="flashcard" id="card" onclick="flip()">
+      <div class="tag" id="qtag"></div>
+      <div class="q" id="qq"></div>
+      <div class="a" id="qa"></div>
+      <div class="hint">👆 Koppints a válaszért</div>
+    </div>
+    <div class="qbtns">
+      <button class="btn-prev" onclick="prevCard()">← Előző</button>
+      <button class="btn-next" onclick="nextCard()">Következő →</button>
+    </div>
+    <button class="reset" onclick="shuffleQuiz()">🔀 Keverés</button>
+  </div>
+</section>
+
+</main>
+
+<nav>
+  <button class="active" data-t="t-info"><span class="i">📋</span>Áttekintés</button>
+  <button data-t="t-check"><span class="i">✅</span>Indulás</button>
+  <button data-t="t-man"><span class="i">🅿️</span>Manőver</button>
+  <button data-t="t-fail"><span class="i">⚠️</span>Bukás</button>
+  <button data-t="t-tech"><span class="i">🔧</span>Műszaki</button>
+  <button data-t="t-quiz"><span class="i">🧠</span>Önteszt</button>
+</nav>
+
+<script>
+/* ---------- COUNTDOWN ---------- */
+(function(){
+  var today=new Date();
+  var start=new Date(today.getFullYear(),5,15); // jún 15
+  var end=new Date(today.getFullYear(),5,19);
+  var el=document.getElementById('cdDays');
+  var d=Math.ceil((start-today)/86400000);
+  if(today>=start && today<=end) el.textContent='Vizsgaidőszak! 🍀';
+  else if(d>0) el.textContent=d+' nap';
+  else el.textContent='Hajrá!';
+})();
+
+/* ---------- NAV ---------- */
+document.querySelectorAll('nav button').forEach(function(b){
+  b.onclick=function(){
+    document.querySelectorAll('nav button').forEach(x=>x.classList.remove('active'));
+    document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));
+    b.classList.add('active');
+    document.getElementById(b.dataset.t).classList.add('active');
+    window.scrollTo(0,0);
+  };
+});
+
+/* ---------- CHECKLIST ---------- */
+var checks=[
+  ["Ülés beállítása","Úgy, hogy a kuplungot teljesen le tudd nyomni, kissé hajlított térddel"],
+  ["Fejtámla magassága","A fejtámla teteje a fejtető vonalában"],
+  ["Visszapillantó tükrök","Belső + két oldalsó tükör beállítása"],
+  ["Biztonsági öv becsatolása","Te és minden utas — vizsgán a vizsgabiztos is"],
+  ["Ajtók zárva","Ellenőrizd, hogy minden ajtó rendesen csukva van"],
+  ["Kézifék behúzva, sebesség üresben","Indítás előtt győződj meg róla"],
+  ["Műszerfal ellenőrzése","Indítás után: nincs piros figyelmeztető lámpa"],
+  ["Holttér + index indulás előtt","Bal tükör, váll feletti pillantás, bal index"]
+];
+(function(){
+  var c=document.getElementById('chkList'), saved=load('chk',{});
+  checks.forEach(function(x,i){
+    var w=document.createElement('label'); w.className='chk';
+    w.innerHTML='<input type="checkbox" data-i="'+i+'"><span class="box">✓</span>'+
+      '<span class="lbl"><b>'+x[0]+'</b><br><span style="color:var(--muted);font-size:12.5px">'+x[1]+'</span></span>';
+    var inp=w.querySelector('input');
+    inp.checked=!!saved[i];
+    inp.onchange=function(){saved[i]=inp.checked;save('chk',saved);updPchk();};
+    c.appendChild(w);
+  });
+  updPchk();
+})();
+function updPchk(){
+  var s=load('chk',{}),n=0;
+  checks.forEach((_,i)=>{if(s[i])n++});
+  document.getElementById('pchk').style.width=(n/checks.length*100)+'%';
+}
+function resetChk(){save('chk',{});document.querySelectorAll('#chkList input').forEach(i=>i.checked=false);updPchk();}
+
+/* ---------- MANEUVERS ---------- */
+var maneuvers=[
+  ["🅿️ Párhuzamos parkolás",[
+    "Jelezz jobbra, állj meg a parkoló autó mellé ~0,5–1 m-re, a hátsó lámpáitok kb. egy vonalban.",
+    "Hátramenetbe, nézz hátra. Lassan tolass, kormányt fordítsd TELJESEN jobbra.",
+    "Amikor a jármű ~45°-ban áll és a másik autó hátsó lámpája megjelenik a jobb tükörben, kormányt vissza egyenesbe.",
+    "Tovább tolatva, amikor az első jobb sarok elhagyná a parkoló autót, kormányt TELJESEN balra.",
+    "Igazítsd középre, a járdától ~20–30 cm. Kézifék, sebesség üresbe."
+  ]],
+  ["🚗 Merőleges parkolás (tolatással)",[
+    "Haladj el lassan a kiszemelt hely mellett, tartsd a távolságot.",
+    "Amikor a hátsó kerék a hely vonalába ér, állj meg, hátramenet.",
+    "Kormányt a parkolóhely felé fordítsd, lassan tolass befelé.",
+    "Figyeld mindkét tükröt — maradj a vonalak között, egyenlő távolságra.",
+    "Egyenesíts ki, állj meg, kézifék. Kiállásnál: index, holttér, lassan."
+  ]],
+  ["↩️ Megfordulás (3 pontos)",[
+    "Húzódj jobbra, jelezz, állj meg az úttest jobb széléhez közel.",
+    "Bal index, holttér-ellenőrzés. Kormányt teljesen balra, lassan előre az út bal széléig.",
+    "Állj meg, kormányt teljesen jobbra. Nézz hátra, tolass az út jobb széléig.",
+    "Állj meg, kormányt balra. Holttér, index, indulj el az új irányba.",
+    "Folyamatosan figyeld mindkét irányt — elsőbbség a forgalomnak!"
+  ]],
+  ["⛰️ Hegymeneti indítás",[
+    "Állj meg az emelkedőn, kézifék behúzva, 1-es sebesség.",
+    "Kuplungot lassan engedd a 'félkuplung' pontig, közben adj enyhe gázt.",
+    "Amikor érzed, hogy az autó 'megül' (orr kissé felemelkedik), oldd a kéziféket.",
+    "Egyszerre engedd tovább a kuplungot és adj gázt — visszagurulás NÉLKÜL indulj.",
+    "Visszagurulás = hibapont. Inkább több gáz és lassabb kuplung."
+  ]],
+  ["🔄 Tolatás egyenesen",[
+    "Sebesség hátramenetbe, fordulj hátra jobb válladon át, jobb kezed az utasülés támláján.",
+    "Lassan, kuplung csúsztatásával haladj — a sebességet a kuplunggal szabályozd.",
+    "Tartsd egyenesen, apró kormánymozdulatokkal korrigálj.",
+    "Folyamatosan figyeld a környezetet, gyalogosokat. Bármikor készen állj megállni."
+  ]]
+];
+(function(){
+  var c=document.getElementById('manList');
+  maneuvers.forEach(function(m){
+    var d=document.createElement('details');
+    var steps=m[1].map((s,i)=>'<div class="step"><div class="num">'+(i+1)+'</div><div class="t">'+s+'</div></div>').join('');
+    d.innerHTML='<summary>'+m[0]+'</summary><div class="body" style="padding-top:6px">'+steps+'</div>';
+    c.appendChild(d);
+  });
+})();
+
+/* ---------- FAIL REASONS ---------- */
+var fails=[
+  ["🛑","Elsőbbségadás elmulasztása","A leggyakoribb bukási ok. Mindig győződj meg, ki az elsőbbségadó."],
+  ["🚦","Piros / tilos jelzésen áthaladás","Sárgánál is állj meg, ha biztonságosan megtehető."],
+  ["🛑","STOP táblánál meg nem állás","TELJES megállás kötelező, a keréknek meg kell állnia."],
+  ["〰️","Záróvonal (folytonos) átlépése","Még előzésnél, kikerülésnél sem szabad."],
+  ["🚷","Gyalogos veszélyeztetése","Kijelölt átkelőnél elsőbbség, lassíts időben."],
+  ["🚂","Vasúti átjáró szabálytalan áthaladása","Lassíts, nézz körbe, kereszt előtt megállás ha kell."],
+  ["⛔","Behajtani tilos / forgalommal szemben","Egyirányú utca rossz irányból."],
+  ["🏎️","Sebességhatár jelentős túllépése","De a túl lassú, forgalmat akadályozó vezetés is hiba."],
+  ["✋","Oktatói / vizsgáztatói beavatkozás","Ha bele kell nyúlnia a kormányba vagy fékbe = vége."],
+  ["💥","Balesetveszélyes helyzet teremtése","Bármilyen, balesethez vezethető manőver."]
+];
+(function(){
+  var c=document.getElementById('failList');
+  fails.forEach(f=>{
+    var d=document.createElement('div'); d.className='fail-item';
+    d.innerHTML='<div class="ic">'+f[0]+'</div><div class="t"><b>'+f[1]+'</b><small>'+f[2]+'</small></div>';
+    c.appendChild(d);
+  });
+})();
+var minors=[
+  ["👀","Tükör- és holttér-ellenőrzés elmaradása","Sávváltás, indulás, kanyarodás ELŐTT mindig."],
+  ["➡️","Index elmaradása vagy rossz időzítése","Időben jelezz, és kapcsold ki utána."],
+  ["🐢","Bizonytalan, túl lassú vezetés","Tartsd a forgalom ritmusát, ne akadályozz."],
+  ["🔧","Rossz sebességfokozat / kuplungcsúsztatás","Megfelelő fokozat a sebességhez."],
+  ["📏","Követési és oldaltávolság","Tarts biztonságos követési távolságot."],
+  ["🛣️","Sávtartás, besorolás hibája","Kanyarodás előtt időben sorolj be."],
+  ["🅿️","Pontatlan manőver, többszöri korrekció","Gyakorold a parkolásokat sokszor."]
+];
+(function(){
+  var c=document.getElementById('minorList');
+  minors.forEach(f=>{
+    var d=document.createElement('div'); d.className='fail-item';
+    d.innerHTML='<div class="ic">'+f[0]+'</div><div class="t"><b>'+f[1]+'</b><small>'+f[2]+'</small></div>';
+    c.appendChild(d);
+  });
+})();
+
+/* ---------- TECH QUESTIONS ---------- */
+var tech=[
+  ["Motorolaj szintjének ellenőrzése","Vitarán a motoron a SÁRGA fogantyús nívópálca. Hideg motor, sík talaj: húzd ki, töröld le, told vissza ütközésig, húzd ki újra — a szintnek a két jel (MIN/MAX) között kell lennie. Olajbetöltő sapka külön, a szelepfedélen."],
+  ["Hűtőfolyadék szint","Áttetsző kiegyenlítő (expanziós) tartály a motortérben, FULL és LOW jelölés. Hideg motornál a szint a két jel között. Forró motornál NE nyisd ki a sapkát!"],
+  ["Ablakmosó folyadék","Kék, szélvédő-ikonos sapkájú tartály. Töltsd fel, télen fagyálló mosófolyadékot használj (a Vitara első + hátsó ablakmosót is fújhat)."],
+  ["Fékfolyadék szint","A vezető felőli oldalon, a hűtőfal közelében lévő tartály, MIN–MAX között. Itt van a Vitara KUPLUNG-folyadéka is (közös rendszer). Alacsony szint = kopott fékbetét vagy szivárgás → szervizbe."],
+  ["Gumiabroncs nyomás és állapot","Vitarán a pontos érték a VEZETŐ AJTÓ oszlopán (B-oszlop) lévő matricán. Jellemzően kb. 2,0–2,3 bar (terheléstől és gumimérettől függ — 215/60 R16 v. 215/55 R17). Profil min. 1,6 mm, sérülés-/repedésmentes. Megj.: sok Vitarában defektjavító készlet van, nem pótkerék."],
+  ["Világítóberendezések","Tompított, távolsági, helyzetjelző, index, féklámpa, tolatólámpa, hátsó ködlámpa, nappali menetfény — mind működjön. Vitarán a fényszórókapcsoló a kormány bal oldali karján."],
+  ["Kürt (duda)","A kormány közepét kell megnyomni — működőképesnek kell lennie."],
+  ["Ablaktörlő és mosó","Törlőlapátok épek; első és hátsó törlő + mosó működik. A Vitarán a jobb oldali kormánykaron állítod (intervallum/sebesség, hátsó törlő)."],
+  ["Kormánymű / szervo","Vitarán elektromos szervo: indítás után könnyű a kormányzás, nincs szokatlan zaj, nincs túlzott holtjáték, a kormány magától visszatér középre."],
+  ["Fékrendszer","Lábfék határozott, nem 'szivacsos'; a kézifék (Vitarán kézi karos a két ülés között) megtartja a járművet emelkedőn."]
+];
+(function(){
+  var c=document.getElementById('techList');
+  tech.forEach(t=>{
+    var d=document.createElement('details');
+    d.innerHTML='<summary>'+t[0]+'</summary><div class="body"><p>'+t[1]+'</p></div>';
+    c.appendChild(d);
+  });
+})();
+
+/* ---------- QUIZ ---------- */
+var quiz=[
+  ["Elsőbbség","Mit jelent a fordított háromszög tábla?","Elsőbbségadás kötelező — adj elsőbbséget a keresztező forgalomnak, de nem kötelező megállni, ha szabad az út."],
+  ["Elsőbbség","Mit kell tenned STOP táblánál?","Teljesen meg KELL állni (a kerék álljon meg) a megállás-vonalnál, majd elsőbbségadás után indulhatsz."],
+  ["Elsőbbség","Jobbkéz-szabály: ki megy előbb?","Azonos rangú útkereszteződésben a jobbról érkezőnek van elsőbbsége."],
+  ["Körforgalom","Kell-e indexelni körforgalomban?","Behajtáskor általában nem, de KIHAJTÁSKOR mindig jobbra kell indexelni."],
+  ["Sebesség","Lakott területen mennyi az általános sebességhatár?","50 km/h, ha tábla mást nem ír elő."],
+  ["Sebesség","Autóúton és autópályán B kategóriával?","Autóút: 110 km/h, Autópálya: 130 km/h (ha tábla mást nem jelez)."],
+  ["Manőver","Mi a teendő hegymeneti indításnál?","Kézifékkel tartod, félkuplung + gáz, az autó 'megülésekor' oldod a kéziféket — visszagurulás nélkül."],
+  ["Manőver","Mi az első lépés sávváltás előtt?","Tükör ellenőrzés + holttér (váll feletti pillantás) + index, csak utána húzódj át."],
+  ["Bukás","Mondj 3 azonnali bukási okot!","Elsőbbség elmulasztása, piros jelzésen áthaladás, oktatói beavatkozás (vagy STOP-nál meg nem állás, záróvonal átlépése...)."],
+  ["Műszaki","Mennyi a minimális gumiprofil-mélység?","1,6 mm."],
+  ["Műszaki","Hogyan ellenőrzöd az olajszintet?","Hideg motor, sík talaj, nívópálca kihúz–letöröl–visszatol–kihúz, MIN–MAX között legyen."],
+  ["Indulás","Sorold a beülés utáni teendőket!","Ülés, fejtámla, tükrök, biztonsági öv, ajtók zárva, kézifék — majd indítás és holttér indulás előtt."],
+  ["Tábla","Mit jelent a piros körben fehér vízszintes sáv?","Behajtani tilos (mindkét irányból tilos a behajtás)."],
+  ["Tábla","Sárga rombusz fehér kerettel?","Főútvonal — neked van elsőbbséged a keresztező forgalommal szemben."],
+  ["Vasút","Mit teszel fénysorompó nélküli vasúti átjárónál?","Lassíts, állj meg ha kell, nézz mindkét irányba, csak ha biztosan szabad, akkor hajts át megállás nélkül."],
+  ["Kanyarodás","Mire figyelsz jobbra kanyarodáskor?","Időben besorolsz jobbra, index, holttér (kerékpáros!), lassíts, kis ívben fordulj a jobb sávba."],
+  ["Parkolás","Milyen messze állsz meg a járdától párhuzamos parkolásnál?","Kb. 20–30 cm-re, a kerekek egyenesben, kézifék behúzva."],
+  ["Éjszaka","Mikor kell tompított fényszóró?","Lakott területen, szembejövő/előtted haladó forgalomnál, rossz látási viszonyok közt. Távolságit csak ha nem vakítasz."],
+  ["Vitara","Hol találod a pontos guminyomás-értéket?","A vezető ajtajának oszlopán (B-oszlop) lévő matricán, terheléstől és gumimérettől függő értékek."],
+  ["Vitara","Melyik a motorolaj nívópálca a Vitarán?","A motoron a SÁRGA fogantyús pálca. Kihúz–letöröl–visszatol–kihúz, MIN–MAX között a szint."],
+  ["Vitara","Mi közös a fék- és kuplungfolyadék rendszerben?","A Vitarán a kuplung-folyadék a fékfolyadék-tartályból táplálkozik — egy tartály, MIN–MAX között."]
+];
+var qi=0;
+function renderCard(){
+  var q=quiz[qi];
+  document.getElementById('qtag').textContent=q[0];
+  document.getElementById('qq').textContent=q[1];
+  document.getElementById('qa').textContent=q[2];
+  document.getElementById('card').classList.remove('flip');
+  document.getElementById('qmeta').textContent='Kártya '+(qi+1)+' / '+quiz.length;
+}
+function flip(){document.getElementById('card').classList.toggle('flip');}
+function nextCard(){qi=(qi+1)%quiz.length;renderCard();}
+function prevCard(){qi=(qi-1+quiz.length)%quiz.length;renderCard();}
+function shuffleQuiz(){for(var i=quiz.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=quiz[i];quiz[i]=quiz[j];quiz[j]=t;}qi=0;renderCard();}
+renderCard();
+
+/* ---------- STORAGE ---------- */
+function save(k,v){try{localStorage.setItem('fv_'+k,JSON.stringify(v));}catch(e){}}
+function load(k,d){try{var v=localStorage.getItem('fv_'+k);return v?JSON.parse(v):d;}catch(e){return d;}}
+</script>
+</body>
+</html>
